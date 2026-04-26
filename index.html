@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<title>SUN.EXE — Portfolio</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Exo+2:ital,wght@0,300;0,400;0,700;0,900;1,900&family=Sarabun:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#000D1A;
+  --bg2:#000F20;
+  --surface:#011628;
+  --cyan:#00FFE5;
+  --cyan2:#00B4FF;
+  --amber:#FFB800;
+  --green:#00FF88;
+  --red:#FF3366;
+  --text:#EAFAFF;
+  --sub:#5DAECC;
+  --muted:#1E4A66;
+  --nav-h:64px;
+  --mono:'Share Tech Mono',monospace;
+  --display:'Exo 2',sans-serif;
+  --body:'Sarabun',sans-serif;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:var(--body);background:var(--bg);color:var(--text);overflow-x:hidden;}
+
+/* ═══════════════════════════════════
+BACKGROUND LAYERS
+═══════════════════════════════════ */
+/* Fine grid */
+body::before{
+content:’’;position:fixed;inset:0;z-index:0;pointer-events:none;
+background-image:
+linear-gradient(rgba(0,255,229,.04) 1px,transparent 1px),
+linear-gradient(90deg,rgba(0,255,229,.04) 1px,transparent 1px);
+background-size:40px 40px;
+}
+/* Vignette */
+body::after{
+content:’’;position:fixed;inset:0;z-index:0;pointer-events:none;
+background:radial-gradient(ellipse at center,transparent 40%,rgba(0,5,15,.85) 100%);
+}
+
+/* ═══════════════════════════════════
+SCAN LINE
+═══════════════════════════════════ */
+.scanline{position:fixed;left:0;right:0;height:3px;z-index:5;pointer-events:none;
+background:linear-gradient(90deg,transparent 0%,var(–cyan) 40%,rgba(0,255,229,.3) 60%,transparent 100%);
+opacity:.18;animation:scanAnim 5s linear infinite;}
+@keyframes scanAnim{from{top:-3px}to{top:100vh}}
+
+/* ═══════════════════════════════════
+HUD CORNERS — decorative
+═══════════════════════════════════ */
+.hud-corner{position:fixed;width:60px;height:60px;z-index:3;pointer-events:none;}
+.hud-tl{top:10px;left:10px;border-top:2px solid var(–cyan);border-left:2px solid var(–cyan);box-shadow:inset 4px 4px 0 rgba(0,255,229,.08);}
+.hud-tr{top:10px;right:10px;border-top:2px solid var(–cyan);border-right:2px solid var(–cyan);}
+.hud-bl{bottom:10px;left:10px;border-bottom:2px solid var(–amber);border-left:2px solid var(–amber);}
+.hud-br{bottom:10px;right:10px;border-bottom:2px solid var(–amber);border-right:2px solid var(–amber);}
+
+/* ═══════════════════════════════════
+CURSOR
+═══════════════════════════════════ */
+.cursor{width:6px;height:6px;background:var(–cyan);position:fixed;pointer-events:none;z-index:10000;transform:translate(-50%,-50%);box-shadow:0 0 10px var(–cyan),0 0 20px rgba(0,255,229,.5);}
+.cursor-ring{width:30px;height:30px;border:1px solid var(–cyan);position:fixed;pointer-events:none;z-index:10000;transform:translate(-50%,-50%);opacity:.5;transition:width .25s,height .25s,border-radius .25s;}
+
+/* ═══════════════════════════════════
+NAV
+═══════════════════════════════════ */
+header{position:fixed;top:0;left:0;right:0;height:var(–nav-h);display:flex;align-items:center;justify-content:space-between;padding:0 48px;z-index:1000;border-bottom:1px solid rgba(0,255,229,.08);background:rgba(0,13,26,.6);backdrop-filter:blur(12px);}
+.logo{font-family:var(–mono);font-size:1.1rem;letter-spacing:.1em;text-decoration:none;color:var(–cyan);text-shadow:0 0 12px var(–cyan);}
+.logo .v{color:var(–sub);font-size:.7em;}
+nav{display:flex;gap:28px;}
+nav a{font-family:var(–mono);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(–sub);text-decoration:none;transition:color .2s,text-shadow .2s;position:relative;}
+nav a::after{content:’’;position:absolute;bottom:-4px;left:0;width:0;height:1px;background:var(–cyan);box-shadow:0 0 6px var(–cyan);transition:width .25s;}
+nav a:hover{color:var(–cyan);text-shadow:0 0 10px rgba(0,255,229,.6);}
+nav a:hover::after{width:100%;}
+
+/* ═══════════════════════════════════
+SECTIONS
+═══════════════════════════════════ */
+section{padding:120px 48px;scroll-margin-top:var(–nav-h);position:relative;z-index:2;}
+
+/* ═══════════════════════════════════
+HERO
+═══════════════════════════════════ */
+#home{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding-top:calc(var(–nav-h)+80px);}
+
+/* Neon circle behind name */
+.hero-ring{position:absolute;width:500px;height:500px;border-radius:50%;border:1px solid rgba(0,255,229,.06);left:-120px;top:50%;transform:translateY(-50%);pointer-events:none;}
+.hero-ring::before{content:’’;position:absolute;inset:30px;border-radius:50%;border:1px solid rgba(0,255,229,.04);}
+.hero-ring::after{content:’’;position:absolute;inset:80px;border-radius:50%;border:1px solid rgba(0,180,255,.05);}
+
+/* Status bar */
+.hud-status{font-family:var(–mono);font-size:.65rem;letter-spacing:.12em;color:var(–muted);margin-bottom:24px;animation:fadeUp .5s ease both;display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
+.hud-status span{color:var(–green);}
+.hud-dot{width:5px;height:5px;border-radius:50%;background:var(–green);box-shadow:0 0 6px var(–green);display:inline-block;animation:blink 1.4s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+
+/* GLITCH TITLE */
+.hero-title{font-family:var(–display);font-weight:900;font-size:clamp(3.5rem,8.5vw,7.5rem);line-height:.95;letter-spacing:-.02em;margin-bottom:6px;animation:fadeUp .6s .08s ease both;position:relative;z-index:2;}
+.hero-title .th{color:#E0FFFE;display:block;text-shadow:0 0 30px rgba(0,255,229,.3),0 2px 0 rgba(0,0,0,.9),0 4px 20px rgba(0,0,0,.8);}
+.hero-title .name{
+display:block;color:var(–cyan);
+text-shadow:0 0 20px rgba(0,255,229,.9),0 0 60px rgba(0,255,229,.5),0 0 100px rgba(0,255,229,.3),0 2px 0 rgba(0,0,0,.9);
+position:relative;
+}
+.hero-title .name::before,.hero-title .name::after{
+content:attr(data-text);position:absolute;top:0;left:0;width:100%;
+}
+.hero-title .name::before{color:var(–red);clip-path:polygon(0 0,100% 0,100% 45%,0 45%);transform:translateX(-3px);opacity:.7;animation:glitch1 4s infinite;}
+.hero-title .name::after{color:var(–cyan2);clip-path:polygon(0 55%,100% 55%,100% 100%,0 100%);transform:translateX(3px);opacity:.7;animation:glitch2 4s infinite;}
+@keyframes glitch1{0%,90%,100%{transform:translateX(0);opacity:0}92%{transform:translateX(-4px);opacity:.7}94%{transform:translateX(2px);opacity:.5}96%{transform:translateX(0);opacity:0}}
+@keyframes glitch2{0%,90%,100%{transform:translateX(0);opacity:0}93%{transform:translateX(4px);opacity:.7}95%{transform:translateX(-2px);opacity:.5}97%{transform:translateX(0);opacity:0}}
+
+.hero-sub{max-width:520px;font-size:1.05rem;line-height:1.85;color:#C8EEFF;margin-top:24px;animation:fadeUp .6s .18s ease both;position:relative;z-index:2;text-shadow:0 1px 8px rgba(0,0,0,.8);}
+.hero-sub b{color:var(–amber);font-weight:700;text-shadow:0 0 12px rgba(255,184,0,.5),0 1px 8px rgba(0,0,0,.8);}
+
+.hero-cta{display:flex;gap:14px;margin-top:36px;animation:fadeUp .6s .26s ease both;position:relative;z-index:2;}
+
+/* Floating HUD data */
+.hud-data{position:absolute;right:48px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:10px;z-index:2;animation:fadeUp .8s .4s ease both;}
+.hud-row{font-family:var(–mono);font-size:.6rem;letter-spacing:.1em;color:var(–muted);display:flex;align-items:center;gap:8px;}
+.hud-row .lbl{color:var(–cyan);opacity:.6;}
+.hud-bar-sm{width:60px;height:2px;background:rgba(0,255,229,.1);border-radius:1px;overflow:hidden;}
+.hud-bar-sm-fill{height:100%;background:var(–cyan);box-shadow:0 0 4px var(–cyan);border-radius:1px;animation:fillAnim 2s ease both;}
+@keyframes fillAnim{from{width:0}to{width:100%}}
+
+.scroll-hint{position:absolute;bottom:36px;left:48px;display:flex;align-items:center;gap:12px;font-family:var(–mono);font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;color:var(–muted);z-index:2;}
+.scroll-line{width:36px;height:1px;background:linear-gradient(90deg,var(–cyan),transparent);position:relative;overflow:hidden;}
+.scroll-line::after{content:’’;position:absolute;left:-100%;top:0;bottom:0;width:50%;background:var(–cyan);animation:lineMove 2s linear infinite;}
+@keyframes lineMove{to{left:200%}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+
+/* ═══════════════════════════════════
+BUTTONS
+═══════════════════════════════════ */
+.btn-primary{
+display:inline-flex;align-items:center;gap:10px;padding:13px 28px;
+background:transparent;color:var(–cyan);
+font-family:var(–mono);font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;
+border:1px solid var(–cyan);text-decoration:none;
+transition:background .25s,box-shadow .25s,transform .2s;
+clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%);
+position:relative;overflow:hidden;
+}
+.btn-primary::before{content:’’;position:absolute;inset:0;background:var(–cyan);transform:translateX(-110%);transition:transform .3s;}
+.btn-primary:hover::before{transform:translateX(0);}
+.btn-primary:hover{color:var(–bg);transform:translateY(-2px);box-shadow:0 8px 28px rgba(0,255,229,.3);}
+.btn-primary span{position:relative;z-index:1;}
+
+.btn-ghost{
+display:inline-flex;align-items:center;gap:10px;padding:13px 28px;
+background:transparent;color:var(–sub);
+font-family:var(–mono);font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;
+border:1px solid rgba(0,180,255,.25);text-decoration:none;
+transition:border-color .25s,color .25s;
+clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);
+}
+.btn-ghost:hover{border-color:var(–cyan2);color:var(–text);}
+
+/* ═══════════════════════════════════
+SECTION LABEL
+═══════════════════════════════════ */
+.sec-label{font-family:var(–mono);font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;color:var(–cyan);margin-bottom:10px;display:flex;align-items:center;gap:10px;}
+.sec-label::before{content:’>’;color:var(–amber);}
+.sec-title{font-family:var(–display);font-weight:900;font-size:clamp(2rem,4vw,3.2rem);letter-spacing:-.02em;line-height:1.05;margin-bottom:52px;color:#fff;}
+.sec-title em{font-style:normal;color:var(–cyan);text-shadow:0 0 16px rgba(0,255,229,.5);}
+
+/* ═══════════════════════════════════
+ABOUT
+═══════════════════════════════════ */
+#about{background:var(–bg2);border-top:1px solid rgba(0,255,229,.07);border-bottom:1px solid rgba(0,255,229,.07);}
+.about-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:60px;align-items:start;}
+.about-intro{font-size:1rem;line-height:1.9;color:#7BBDD8;margin-bottom:22px;}
+.about-intro b{color:#fff;font-weight:600;}
+.about-intro .ev{color:var(–amber);font-weight:700;}
+
+/* Chips */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:32px;}
+.chip{
+display:inline-flex;align-items:center;gap:7px;
+padding:6px 14px;font-family:var(–mono);font-size:.72rem;letter-spacing:.06em;
+border:1px solid rgba(0,255,229,.2);background:rgba(0,255,229,.05);color:var(–cyan);
+transition:background .2s,box-shadow .2s;cursor:default;
+}
+.chip:hover{background:rgba(0,255,229,.12);box-shadow:0 0 12px rgba(0,255,229,.25);}
+.chip.amber{border-color:rgba(255,184,0,.25);background:rgba(255,184,0,.06);color:var(–amber);}
+.chip.amber:hover{background:rgba(255,184,0,.14);box-shadow:0 0 12px rgba(255,184,0,.3);}
+
+/* Stat boxes */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);}
+.stat-box{padding:20px 16px;border:1px solid rgba(0,255,229,.08);text-align:center;background:rgba(0,22,40,.5);position:relative;overflow:hidden;}
+.stat-box:not(:first-child){border-left:none;}
+.stat-box::before{content:’’;position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(–cyan),transparent);opacity:0;transition:opacity .3s;}
+.stat-box:hover::before{opacity:1;}
+.stat-n{font-family:var(–mono);font-size:2.2rem;color:var(–cyan);text-shadow:0 0 14px rgba(0,255,229,.7);line-height:1;}
+.stat-l{font-family:var(–mono);font-size:.6rem;color:var(–muted);margin-top:6px;letter-spacing:.08em;}
+
+/* Tech panel right */
+.tech-panel{border:1px solid rgba(0,255,229,.1);background:rgba(0,16,32,.7);overflow:hidden;}
+.tp-header{padding:12px 18px;border-bottom:1px solid rgba(0,255,229,.08);font-family:var(–mono);font-size:.62rem;letter-spacing:.16em;color:var(–muted);display:flex;align-items:center;gap:8px;}
+.tp-header .dot{width:6px;height:6px;border-radius:50%;background:var(–cyan);box-shadow:0 0 6px var(–cyan);animation:blink 2s infinite;}
+.tp-row{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid rgba(0,255,229,.05);transition:background .2s;}
+.tp-row:last-child{border-bottom:none;}
+.tp-row:hover{background:rgba(0,255,229,.04);}
+.tp-name{display:flex;align-items:center;gap:10px;font-family:var(–mono);font-size:.78rem;color:var(–text);}
+.tp-icon{width:24px;text-align:center;font-size:1rem;}
+.tp-bar-wrap{width:90px;height:2px;background:rgba(255,255,255,.06);}
+.tp-bar{height:100%;background:linear-gradient(90deg,var(–cyan),var(–cyan2));box-shadow:0 0 6px rgba(0,255,229,.5);width:0;transition:width 1.4s cubic-bezier(.22,1,.36,1);}
+.tp-bar.go{width:var(–w);}
+.tp-pct{font-family:var(–mono);font-size:.58rem;color:var(–muted);min-width:28px;text-align:right;}
+
+/* ═══════════════════════════════════
+PROJECTS
+═══════════════════════════════════ */
+.proj-wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:1px;background:rgba(0,255,229,.07);border:1px solid rgba(0,255,229,.1);}
+.proj-card{background:var(–bg2);padding:28px 24px;position:relative;overflow:hidden;transition:background .25s;}
+.proj-card::before{content:’’;position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(–cyan),transparent);opacity:0;transition:opacity .3s;}
+.proj-card:hover::before{opacity:1;}
+.proj-card:hover{background:rgba(0,20,38,.95);}
+/* animated corner */
+.proj-card .pc-corner{position:absolute;bottom:12px;right:12px;width:14px;height:14px;border-bottom:1px solid rgba(0,255,229,.2);border-right:1px solid rgba(0,255,229,.2);}
+.proj-id{font-family:var(–mono);font-size:.58rem;letter-spacing:.16em;color:var(–muted);margin-bottom:16px;}
+.proj-icon-wrap{width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:rgba(0,255,229,.06);border:1px solid rgba(0,255,229,.12);margin-bottom:18px;font-size:1.3rem;}
+.proj-card h3{font-family:var(–display);font-weight:700;font-size:1.15rem;color:#fff;margin-bottom:10px;}
+.proj-card p{font-size:.88rem;line-height:1.75;color:var(–sub);}
+.proj-tag{display:inline-flex;align-items:center;margin-top:18px;padding:4px 10px;font-family:var(–mono);font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;border:1px solid rgba(0,255,229,.18);color:var(–cyan);background:rgba(0,255,229,.05);}
+.proj-tag.amber{border-color:rgba(255,184,0,.2);color:var(–amber);background:rgba(255,184,0,.05);}
+.proj-tag.dim{border-color:rgba(255,255,255,.07);color:var(–muted);background:transparent;}
+
+/* ═══════════════════════════════════
+CONTACT
+═══════════════════════════════════ */
+#contact{background:var(–bg2);border-top:1px solid rgba(0,255,229,.07);}
+.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:start;}
+.contact-desc{font-size:1rem;line-height:1.85;color:var(–sub);margin-bottom:28px;}
+
+.contact-link{
+display:flex;align-items:center;gap:16px;padding:18px 20px;
+background:rgba(0,16,32,.8);border:1px solid rgba(0,255,229,.08);
+text-decoration:none;color:var(–text);
+transition:border-color .25s,transform .2s,box-shadow .25s;
+margin-bottom:10px;position:relative;overflow:hidden;
+}
+.contact-link::before{content:’’;position:absolute;left:0;top:0;bottom:0;width:2px;background:var(–cyan);box-shadow:0 0 8px var(–cyan);opacity:0;transition:opacity .25s;}
+.contact-link:hover{border-color:rgba(0,255,229,.25);transform:translateX(6px);box-shadow:0 4px 24px rgba(0,0,0,.4);}
+.contact-link:hover::before{opacity:1;}
+.cl-icon{width:40px;height:40px;background:rgba(0,255,229,.06);border:1px solid rgba(0,255,229,.12);display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;}
+.cl-body{flex:1;}
+.cl-lbl{font-family:var(–mono);font-size:.58rem;letter-spacing:.14em;text-transform:uppercase;color:var(–muted);margin-bottom:3px;}
+.cl-val{font-size:.92rem;}
+.cl-arr{font-family:var(–mono);color:var(–muted);transition:color .25s,transform .25s;}
+.contact-link:hover .cl-arr{color:var(–cyan);transform:translateX(4px);}
+
+/* CTA box */
+.cta-panel{border:1px solid rgba(0,255,229,.15);padding:36px 32px;background:rgba(0,16,32,.9);position:relative;overflow:hidden;}
+.cta-panel::before{content:’’;position:absolute;top:-60px;right:-60px;width:180px;height:180px;background:radial-gradient(circle,rgba(0,255,229,.1),transparent 70%);pointer-events:none;}
+.cta-panel::after{content:‘CONTACT.SYS’;position:absolute;bottom:20px;right:20px;font-family:var(–mono);font-size:.55rem;color:rgba(0,255,229,.1);letter-spacing:.1em;}
+.cta-panel h3{font-family:var(–display);font-weight:900;font-size:1.7rem;color:#fff;margin-bottom:12px;}
+.cta-panel h3 em{font-style:normal;color:var(–cyan);text-shadow:0 0 14px rgba(0,255,229,.5);}
+.cta-panel p{color:var(–sub);line-height:1.75;font-size:.92rem;margin-bottom:28px;}
+
+/* ═══════════════════════════════════
+FOOTER
+═══════════════════════════════════ */
+footer{position:relative;z-index:2;padding:24px 48px;border-top:1px solid rgba(0,255,229,.07);display:flex;align-items:center;justify-content:space-between;}
+.ft-left{font-family:var(–mono);font-size:.62rem;color:var(–muted);letter-spacing:.08em;}
+.ft-status{display:flex;align-items:center;gap:8px;font-family:var(–mono);font-size:.6rem;color:var(–cyan);letter-spacing:.12em;}
+.ft-dot{width:5px;height:5px;border-radius:50%;background:var(–green);box-shadow:0 0 6px var(–green);animation:blink 1.4s infinite;}
+.ft-right{font-family:var(–mono);font-size:.62rem;color:var(–muted);}
+
+/* ═══════════════════════════════════
+SCROLLBAR
+═══════════════════════════════════ */
+::-webkit-scrollbar{width:3px;}
+::-webkit-scrollbar-track{background:var(–bg);}
+::-webkit-scrollbar-thumb{background:rgba(0,255,229,.25);}
+
+/* ═══════════════════════════════════
+REVEAL
+═══════════════════════════════════ */
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .7s ease,transform .7s ease;}
+.reveal.up{opacity:1;transform:none;}
+
+/* ═══════════════════════════════════
+RESPONSIVE
+═══════════════════════════════════ */
+/* ═══════════════════════════════════
+STORY / HISTORY SECTION
+═══════════════════════════════════ */
+#story{background:var(–bg);}
+.timeline{position:relative;padding-left:28px;}
+.timeline::before{content:’’;position:absolute;left:0;top:8px;bottom:8px;width:1px;background:linear-gradient(to bottom,var(–cyan),rgba(0,255,229,.1));}
+
+.tl-item{position:relative;margin-bottom:36px;}
+.tl-item:last-child{margin-bottom:0;}
+.tl-dot{position:absolute;left:-34px;top:6px;width:12px;height:12px;border:1px solid var(–cyan);background:var(–bg);display:flex;align-items:center;justify-content:center;}
+.tl-dot::after{content:’’;width:4px;height:4px;background:var(–cyan);box-shadow:0 0 6px var(–cyan);}
+
+.tl-era{font-family:var(–mono);font-size:.6rem;letter-spacing:.16em;color:var(–amber);margin-bottom:8px;display:flex;align-items:center;gap:8px;}
+.tl-era::after{content:’’;flex:1;height:1px;background:rgba(255,184,0,.15);}
+
+.tl-body{background:rgba(0,16,32,.6);border:1px solid rgba(0,255,229,.07);padding:18px 20px;position:relative;overflow:hidden;}
+.tl-body::before{content:’’;position:absolute;top:0;left:0;bottom:0;width:2px;background:var(–cyan);opacity:.3;}
+.tl-title{font-family:var(–display);font-weight:700;font-size:1rem;color:#fff;margin-bottom:8px;}
+.tl-text{font-size:.9rem;line-height:1.85;color:#6BACC6;}
+.tl-text .hl{color:#fff;font-weight:600;}
+.tl-text .hl-amber{color:var(–amber);font-weight:700;}
+.tl-text .hl-cyan{color:var(–cyan);font-weight:600;}
+
+.story-quote{
+margin:48px 0 0;padding:24px 28px;
+border-left:2px solid var(–cyan);
+background:rgba(0,255,229,.03);
+font-family:var(–mono);font-size:.82rem;line-height:1.9;
+color:var(–sub);letter-spacing:.02em;
+}
+.story-quote .q-accent{color:var(–cyan);}
+
+/* ═══════════════════════════════════
+CAR SHOWCASE STRIP
+═══════════════════════════════════ */
+#cars{padding:60px 48px;background:var(–bg);border-bottom:1px solid rgba(0,255,229,.07);}
+.cars-label{font-family:var(–mono);font-size:.6rem;letter-spacing:.2em;color:var(–muted);text-align:center;margin-bottom:24px;text-transform:uppercase;}
+.cars-label span{color:var(–cyan);}
+.cars-row{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;background:rgba(0,255,229,.06);border:1px solid rgba(0,255,229,.1);}
+.car-card{position:relative;overflow:hidden;aspect-ratio:16/9;cursor:default;background:#000;}
+.car-card img{width:100%;height:100%;object-fit:cover;filter:brightness(.55) saturate(1.1);transition:filter .4s,transform .5s;}
+.car-card:hover img{filter:brightness(.8) saturate(1.3);transform:scale(1.06);}
+.car-card::before{content:’’;position:absolute;inset:0;background:linear-gradient(to top,rgba(0,5,15,.9) 0%,transparent 50%);z-index:1;}
+.car-card::after{content:’’;position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(–cyan),transparent);opacity:0;transition:opacity .3s;z-index:2;}
+.car-card:hover::after{opacity:1;}
+.car-info{position:absolute;bottom:0;left:0;right:0;padding:12px 14px;z-index:2;}
+.car-name{font-family:var(–mono);font-size:.7rem;letter-spacing:.1em;color:#fff;text-shadow:0 0 8px rgba(0,0,0,.9);}
+.car-type{font-family:var(–mono);font-size:.55rem;letter-spacing:.14em;text-transform:uppercase;margin-top:2px;}
+.car-type.bike{color:var(–cyan);}
+.car-type.super{color:var(–amber);}
+.car-type.ev{color:var(–green);}
+.car-corner{position:absolute;top:8px;right:8px;width:12px;height:12px;border-top:1px solid rgba(0,255,229,.4);border-right:1px solid rgba(0,255,229,.4);z-index:2;}
+
+@media(max-width:820px){
+#cars{padding:40px 20px;}
+.cars-row{grid-template-columns:1fr;}
+.car-card{aspect-ratio:21/9;}
+header{padding:0 20px;}
+section{padding:90px 20px;}
+nav{gap:16px;}
+nav a{font-size:.65rem;}
+.about-grid,.contact-grid{grid-template-columns:1fr;gap:36px;}
+.hud-data{display:none;}
+footer{flex-direction:column;gap:8px;padding:20px;text-align:center;}
+.scroll-hint{left:20px;}
+}
+</style>
+
+</head>
+<body>
+
+<!-- BG Effects -->
+
+<div class="scanline"></div>
+<div class="hud-corner hud-tl"></div>
+<div class="hud-corner hud-tr"></div>
+<div class="hud-corner hud-bl"></div>
+<div class="hud-corner hud-br"></div>
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- ══ NAV ══ -->
+
+<header id="header">
+  <a href="#home" class="logo">SUN<span class="v">.EXE</span></a>
+  <nav>
+    <a href="#home">HOME</a>
+    <a href="#about">ABOUT</a>
+    <a href="#story">STORY</a>
+    <a href="#projects">PROJECTS</a>
+    <a href="#contact">CONTACT</a>
+  </nav>
+</header>
+
+<!-- ══ HERO ══ -->
+
+<section id="home">
+  <!-- dark gradient overlay to kill any brightness -->
+  <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 60% 40%,rgba(0,20,40,.5) 0%,rgba(2,5,8,.95) 70%);z-index:1;pointer-events:none;"></div>
+  <div style="position:absolute;top:-60px;left:-60px;width:260px;height:260px;border-radius:50%;background:rgba(0,255,229,.06);filter:blur(80px);pointer-events:none;z-index:1;"></div>
+  <div style="position:absolute;bottom:-40px;right:-40px;width:200px;height:200px;border-radius:50%;background:rgba(255,184,0,.04);filter:blur(70px);pointer-events:none;z-index:1;"></div>
+  <div class="hero-ring"></div>
+
+  <div class="hud-status">
+    <div class="hud-dot"></div>
+    <span>SYSTEM ONLINE</span>
+    &nbsp;|&nbsp; USER: SUN &nbsp;|&nbsp; STATUS: <span>ACTIVE</span> &nbsp;|&nbsp; YEAR: 2026
+  </div>
+
+  <h1 class="hero-title">
+    <span class="th">สวัสดี ผมคือ</span>
+    <span class="name" data-text="ซัน">ซัน</span>
+  </h1>
+
+  <p class="hero-sub">
+    นักเรียนสายเทคโนโลยีที่หลงใหลใน<b>ฟิสิกส์ การแพทย์ และ<b style="color:var(--amber)">รถยนต์ไฟฟ้า EV</b></b> — สร้างสิ่งใหม่ทุกวัน ⚡
+  </p>
+
+  <div class="hero-cta">
+    <a href="#projects" class="btn-primary"><span>[ ดูผลงาน → ]</span></a>
+    <a href="#contact" class="btn-ghost">[ ติดต่อฉัน ]</a>
+  </div>
+
+  <!-- HUD sidebar data -->
+
+  <div class="hud-data">
+    <div class="hud-row"><span class="lbl">EV//</span> PASSION <div class="hud-bar-sm"><div class="hud-bar-sm-fill" style="animation-delay:.2s"></div></div></div>
+    <div class="hud-row"><span class="lbl">PHY//</span> PHYSICS <div class="hud-bar-sm"><div class="hud-bar-sm-fill" style="width:82%;animation-delay:.4s"></div></div></div>
+    <div class="hud-row"><span class="lbl">MED//</span> MEDICAL <div class="hud-bar-sm"><div class="hud-bar-sm-fill" style="width:75%;animation-delay:.6s"></div></div></div>
+    <div class="hud-row"><span class="lbl">DEV//</span> CODING <div class="hud-bar-sm"><div class="hud-bar-sm-fill" style="width:70%;animation-delay:.8s"></div></div></div>
+  </div>
+
+  <div class="scroll-hint"><div class="scroll-line"></div>SCROLL_DOWN</div>
+</section>
+
+<!-- ══ CAR SHOWCASE ══ -->
+
+<div id="cars">
+  <div class="cars-label"><span>// </span>PASSION_VEHICLES.DAT<span> //</span></div>
+  <div class="cars-row">
+
+```
+<div class="car-card">
+  <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=600&q=80" alt="Superbike" loading="lazy">
+  <div class="car-corner"></div>
+  <div class="car-info">
+    <div class="car-name">Kawasaki Ninja H2R</div>
+    <div class="car-type bike">▸ SUPERBIKE CLASS</div>
+  </div>
+</div>
+
+<div class="car-card">
+  <img src="https://images.unsplash.com/photo-1544636331-e26879cd4d9b?w=600&q=80" alt="Supercar" loading="lazy">
+  <div class="car-corner"></div>
+  <div class="car-info">
+    <div class="car-name">Super Sports Car</div>
+    <div class="car-type super">▸ HIGH PERFORMANCE</div>
+  </div>
+</div>
+
+<div class="car-card">
+  <img src="https://images.unsplash.com/photo-1617788138017-80ad40651399?w=600&q=80" alt="EV" loading="lazy">
+  <div class="car-corner"></div>
+  <div class="car-info">
+    <div class="car-name">Electric Vehicle EV</div>
+    <div class="car-type ev">▸ EV TECHNOLOGY</div>
+  </div>
+</div>
+```
+
+  </div>
+</div>
+
+<!-- ══ ABOUT ══ -->
+
+<section id="about">
+  <p class="sec-label reveal">PROFILE.DAT</p>
+  <h2 class="sec-title reveal">ตัวตนของ<em>ผม</em></h2>
+
+  <div class="about-grid">
+    <div>
+      <p class="about-intro reveal">
+        ผมเป็นคนที่ชอบ<b>เรียนรู้หลายด้านพร้อมกัน</b> ตั้งแต่วิทยาศาสตร์ ฟิสิกส์ ไปจนถึงศาสตร์ด้านการแพทย์และการบริหาร เชื่อว่าความรู้ที่หลากหลายคือจุดแข็งที่ยิ่งใหญ่ที่สุด
+      </p>
+      <p class="about-intro reveal">
+        แต่ถ้าต้องเลือกสิ่งที่หลงใหลที่สุด คำตอบคือ<span class="ev">รถยนต์ไฟฟ้า EV</span> — ทุกนวัตกรรมใหม่ของ Battery Tech, Autonomous Driving และ Aerodynamics คือสิ่งที่ทำให้ผมตื่นเต้นทุกครั้ง 🚗⚡
+      </p>
+
+```
+  <div class="chips reveal">
+    <div class="chip">🔬 วิทยาศาสตร์</div>
+    <div class="chip">⚛️ ฟิสิกส์</div>
+    <div class="chip">🏥 การแพทย์</div>
+    <div class="chip">📊 การบริหาร</div>
+    <div class="chip amber">⚡ EV Technology</div>
+    <div class="chip amber">🚗 ยานยนต์ล้ำสมัย</div>
+    <div class="chip">💻 Coding</div>
+    <div class="chip">🎮 Game Dev</div>
+  </div>
+
+  <div class="stats reveal">
+    <div class="stat-box"><div class="stat-n">2+</div><div class="stat-l">YRS_CODING</div></div>
+    <div class="stat-box"><div class="stat-n">3+</div><div class="stat-l">PROJECTS</div></div>
+    <div class="stat-box"><div class="stat-n">∞</div><div class="stat-l">INTERESTS</div></div>
+  </div>
+</div>
+
+<div class="tech-panel reveal">
+  <div class="tp-header"><div class="dot"></div>SKILL_MATRIX.SYS</div>
+  <div class="tp-row">
+    <div class="tp-name"><span class="tp-icon">⚡</span>EV Technology</div>
+    <div class="tp-bar-wrap"><div class="tp-bar" style="--w:92%"></div></div>
+    <div class="tp-pct">92%</div>
+  </div>
+  <div class="tp-row">
+    <div class="tp-name"><span class="tp-icon">⚛️</span>ฟิสิกส์ & วิทย์</div>
+    <div class="tp-bar-wrap"><div class="tp-bar" style="--w:82%"></div></div>
+    <div class="tp-pct">82%</div>
+  </div>
+  <div class="tp-row">
+    <div class="tp-name"><span class="tp-icon">🏥</span>การแพทย์</div>
+    <div class="tp-bar-wrap"><div class="tp-bar" style="--w:78%"></div></div>
+    <div class="tp-pct">78%</div>
+  </div>
+  <div class="tp-row">
+    <div class="tp-name"><span class="tp-icon">💻</span>HTML/CSS/JS</div>
+    <div class="tp-bar-wrap"><div class="tp-bar" style="--w:50%"></div></div>
+    <div class="tp-pct">50%</div>
+  </div>
+  <div class="tp-row">
+    <div class="tp-name"><span class="tp-icon">🎵</span>แต่งเพลง</div>
+    <div class="tp-bar-wrap"><div class="tp-bar" style="--w:40%"></div></div>
+    <div class="tp-pct">40%</div>
+  </div>
+  <div class="tp-row">
+    <div class="tp-name"><span class="tp-icon">🎮</span>Roblox Studio</div>
+    <div class="tp-bar-wrap"><div class="tp-bar" style="--w:10%"></div></div>
+    <div class="tp-pct">10%</div>
+  </div>
+</div>
+```
+
+  </div>
+</section>
+
+<!-- ══ STORY ══ -->
+
+<section id="story">
+  <p class="sec-label reveal">ORIGIN.LOG</p>
+  <h2 class="sec-title reveal">เส้นทาง<em>ของผม</em></h2>
+
+  <div class="timeline">
+
+```
+<div class="tl-item reveal">
+  <div class="tl-dot"></div>
+  <div class="tl-era">PHASE_01 // วัยเด็ก — คอมพิวเตอร์ & ฮาร์ดแวร์</div>
+  <div class="tl-body">
+    <div class="tl-title">🖥️ เด็กที่โตมาท่ามกลางเทคโนโลยี</div>
+    <p class="tl-text">
+      ผมเป็นเด็กที่เกิดมาพร้อมกับ<span class="hl-cyan">ความเป็น ADHD เล็กน้อย</span> ซึ่งมันทำให้ผมมีไอเดียใหม่โผล่ขึ้นมาในหัวเรื่อยๆ ไม่มีวันหยุด ความสนใจของผมเปลี่ยนไปตลอดตั้งแต่เด็ก — แต่นั่นแหละคือพลังงานที่ขับเคลื่อนผมมาตลอดชีวิต ทำให้ผมไม่เคยหยุดเรียนรู้สิ่งใหม่
+    </p>
+    <p class="tl-text" style="margin-top:12px;">
+      ในวัยเด็กผมหลงใหลใน<span class="hl">คอมพิวเตอร์ทั้งซอฟต์แวร์และฮาร์ดแวร์</span>มาก เพราะที่บ้านมีพ่อที่รับซ่อมและดูแลคอมพิวเตอร์ให้ลูกค้า ผมชอบนั่งดูพ่อทำงาน ไม่ว่าจะเป็น<span class="hl-amber"> อัปโหลดเพลง ลง Windows ทำ Partition หรือแก้ไขปัญหาระบบ</span> ให้ลูกค้าคนแล้วคนเล่า
+    </p>
+    <p class="tl-text" style="margin-top:12px;">
+      การได้นั่งเฝ้าดูทุกวันทำให้ผมค่อยๆ ซึมซับความรู้มาโดยไม่รู้ตัว ทั้งเรื่อง<span class="hl"> Driver, Format, BIOS</span> และพื้นฐานการทำงานของระบบปฏิบัติการ สิ่งเหล่านี้ปูพื้นฐานความเข้าใจด้านเทคโนโลยีให้ผมตั้งแต่อายุยังน้อย และนั่นคือจุดเริ่มต้นที่ทำให้ผมรู้ว่า<span class="hl-cyan"> เทคโนโลยีคือสิ่งที่ผมจะอยู่กับมันไปตลอด</span>
+    </p>
+  </div>
+</div>
+
+<div class="tl-item reveal">
+  <div class="tl-dot"></div>
+  <div class="tl-era">PHASE_02 // มัธยมต้น — สมาร์ทโฟน เปิดประตูสู่โลกยานยนต์</div>
+  <div class="tl-body">
+    <div class="tl-title">📱 สมาร์ทโฟน — คอมพิวเตอร์ที่จุดประกายทุกอย่าง</div>
+    <p class="tl-text">
+      พอขึ้นมัธยม<span class="hl-cyan"> สมาร์ทโฟน</span>ได้เข้ามาเปลี่ยนชีวิตผมอย่างสิ้นเชิง มันคือ<span class="hl">คอมพิวเตอร์ กล้องถ่ายรูป และสมุดโน้ต</span>ที่รวมอยู่ในขนาดพอดีมือ สำหรับผมในตอนนั้นมันคือสิ่งมหัศจรรย์ ผมใช้มันหาข้อมูลทุกอย่างที่สงสัย ดูสื่อบันเทิง และเล่นเกม — มันเปิดประตูสู่โลกอินเทอร์เน็ตให้ผมอย่างแท้จริง
+    </p>
+    <p class="tl-text" style="margin-top:12px;">
+      จนวันหนึ่งขณะกำลังดูคลิปในแอปพลิเคชัน ผมได้เห็นกลุ่มบิ๊กไบค์กำลังขับอยู่ด้วยความเร็วปานกลาง แต่แล้วก็มี<span class="hl-amber">แสงสีแดงพุ่งผ่านกล้องอย่างรวดเร็ว — ฟิ้วว</span> กล้องจับได้แค่เส้นแสงบางๆ เท่านั้น ผมแทบไม่เชื่อสายตาตัวเอง เปิดคอมเมนต์ขึ้นมา ทุกคนบอกเป็นเสียงเดียวกันว่านั่นคือ<span class="hl-cyan"> Kawasaki Ninja H2R</span>
+    </p>
+    <p class="tl-text" style="margin-top:12px;">
+      ผมสงสัยมากว่า H2R คืออะไร ทำไมถึงเร็วได้ขนาดนั้น จึงไปค้นหาข้อมูลทันที แล้วก็ได้รู้ว่ามันคือ<span class="hl">บิ๊กไบค์ที่เร็วที่สุดในโลก</span> ที่ไม่ได้เร็วแค่เพราะเครื่องยนต์ขนาดใหญ่เท่านั้น แต่เพราะมันใช้<span class="hl-amber"> Supercharger</span> อัดอากาศเข้าห้องเผาไหม้ให้มากกว่าปกติ ทำให้แรงม้าพุ่งสูงถึงระดับที่ธรรมดาทำไม่ได้ — ผมตะลึงและหลงใหลตั้งแต่วินาทีนั้น
+    </p>
+    <p class="tl-text" style="margin-top:12px;">
+      หลังจากนั้นผมก็เริ่มศึกษาบิ๊กไบค์ทุกประเภทอย่างจริงจัง แบ่งตามคลาสได้ดังนี้ — <span class="hl">คลาสเล็ก 125–400cc</span> ก็จะมีพวก Ninja 300, CBR, R3 / <span class="hl">คลาสกลาง 600–900cc</span> พวก ZX-6R, CBR600RR / และ<span class="hl"> คลาสใหญ่ 1000–1300cc+</span> ที่เป็น Superbike ระดับสูง ไม่ว่าจะเป็น <span class="hl-amber">Kawasaki Ninja H2 / H2R, BMW S1000RR / M1000RR, Ducati V4 / V4S / V4R, Yamaha R1 / R1M, Suzuki GSX-R1000RR / Hayabusa 1300, Aprilia RSV4</span> และอีกมากมาย ผมอยู่กับวงการบิ๊กไบค์นี้เกือบ<span class="hl-cyan"> 1.5 ปี</span>
+    </p>
+    <p class="tl-text" style="margin-top:12px;">
+      ความอยากรู้ไม่หยุดอยู่แค่บิ๊กไบค์ มันขยายมาสู่<span class="hl"> รถยนต์สี่ล้อ</span>ด้วย คันแรกที่ผมสนใจคือ<span class="hl-amber"> Toyota Supra A90 และ Nissan GT-R R35</span> สองตำนานที่โด่งดังในโลกยานยนต์ จากนั้นก็เริ่มรู้จักค่ายใหญ่ทั่วโลก ทั้ง <span class="hl-cyan">Lamborghini, Ferrari, Bugatti, BMW M Series, Mitsubishi Evo, Honda NSX</span> และอีกมากมาย ศึกษาทั้งเรื่อง<span class="hl"> การปรับแต่งเครื่องยนต์ การจูน ECU ของแต่งแนว Stance และ Aero</span> ว่าอะไรทำให้รถเร็วขึ้น เสียงดีขึ้น หรือสวยงามขึ้น ผมอยู่กับวงการนี้เกือบ<span class="hl-cyan"> 2 ปี</span>
+    </p>
+  </div>
+</div>
+
+<div class="tl-item reveal">
+  <div class="tl-dot"></div>
+  <div class="tl-era">PHASE_03 // ม.3 จนถึงปัจจุบัน — จุดเปลี่ยนสู่โลก EV</div>
+  <div class="tl-body">
+    <div class="tl-title">⚡ คำถามเดียวที่เปลี่ยนทิศทางทั้งหมด</div>
+    <p class="tl-text">
+      ตอนจบ ม.3 ผมเริ่มคิดว่าตัวเองควรจะเดินไปทางไหนต่อ และก็เกิดคำถามหนึ่งขึ้นมาในหัวว่า — <span class="hl-cyan">"ถ้าพลังงานน้ำมันหมดไปจากโลก ยานยนต์จะใช้พลังงานอะไรขับเคลื่อนต่อไป?"</span> คำถามนั้นมันง่ายมาก แต่คำตอบนำผมไปสู่โลกใหม่ที่ยิ่งใหญ่กว่าเดิม นั่นคือ<span class="hl"> รถยนต์ไฟฟ้า EV</span>
+    </p>
+    <p class="tl-text" style="margin-top:12px;">
+      พอดีในช่วงเวลานั้นพอดีที่โรงเรียนของผมได้ประกาศเปิดโปรแกรมใหม่ชื่อว่า<span class="hl-amber"> EVP — Electric Vehicle Program</span> ซึ่งตรงกับความสนใจของผมแบบเป๊ะมาก ผมตัดสินใจสมัครเข้าโปรแกรมนั้นทันทีโดยไม่ลังเล และนั่นคือจุดเริ่มต้นของการเรียนรู้เรื่อง EV อย่างจริงจัง
+    </p>
+    <p class="tl-text" style="margin-top:12px;">
+      ในโปรแกรมนั้นผมได้เรียนรู้อะไรมากมายที่ไม่เคยรู้มาก่อน ทั้งเรื่อง<span class="hl"> โครงสร้างและเคมีของแบตเตอรี่ลิเทียมไอออน ระบบมอเตอร์ไฟฟ้า การจัดการพลังงาน BMS</span> และหลักการทำงานของระบบต่างๆ ในรถไฟฟ้า ควบคู่ไปกับการศึกษาเพิ่มเติมด้วยตัวเองอีกด้วย
+    </p>
+    <p class="tl-text" style="margin-top:12px;">
+      ผมได้รู้จักค่ายรถไฟฟ้าทั้งหมด ทั้ง <span class="hl-amber">BYD, Tesla, Neta, AION, Deepal</span> แต่ 3 ค่ายที่ผมศึกษาลึกที่สุดคือ<span class="hl-cyan"> BYD, Tesla และ Neta</span> แต่ละค่ายมีเทคโนโลยีที่น่าสนใจแตกต่างกัน BYD โดดเด่นเรื่อง<span class="hl"> Blade Battery</span>, Tesla โดดเด่นเรื่อง<span class="hl"> Autopilot AI</span>, Neta โดดเด่นเรื่อง<span class="hl"> ราคาเข้าถึงง่าย</span>
+    </p>
+    <p class="tl-text" style="margin-top:12px;">
+      แต่สิ่งที่ทำให้ผมตะลึงที่สุดในโลก EV คือ<span class="hl-cyan"> ระบบ AI ขับรถอัตโนมัติ</span> — การที่รถสามารถอ่านข้อมูลจาก<span class="hl"> Sensor, Camera, LiDAR, Radar</span> ทั้งหมดพร้อมกัน ประมวลผล และตัดสินใจขับได้เองโดยไม่ต้องใช้คนนั้น มันคือการผสมผสานระหว่างฟิสิกส์ วิศวกรรม และ AI เข้าไว้ด้วยกัน ซึ่งมหัศจรรย์มากสำหรับผม
+    </p>
+    <p class="tl-text" style="margin-top:12px;">
+      และในโลกบิ๊กไบค์ก็มี EV ที่น่าตื่นเต้นไม่แพ้กัน —<span class="hl-amber"> Lightning LS-218</span> บิ๊กไบค์ไฟฟ้าที่เร็วที่สุดในโลก ทำความเร็วได้ถึง 218 mph ด้วยพลังงานไฟฟ้าล้วนๆ มันพิสูจน์ว่า<span class="hl"> EV ไม่ได้แค่ประหยัดพลังงาน แต่ยังเร็วและล้ำกว่ารถน้ำมันได้ด้วย</span> สิ่งนี้ทำให้ผมหลงใหลโลก EV ยิ่งขึ้นไปอีก และในตอนนี้<span class="hl-cyan"> Battery Tech, Autonomous Driving, AI Sensor Fusion และ EV Aerodynamics</span> คือสิ่งที่ผมไม่หยุดติดตามและศึกษาจนถึงวันนี้
+    </p>
+  </div>
+</div>
+```
+
+  </div>
+
+  <div class="story-quote reveal">
+    <span class="q-accent">// CONCLUSION:</span><br><br>
+    จาก<span class="q-accent"> คอมพิวเตอร์</span> ที่นั่งดูพ่อซ่อม → <span class="q-accent">สมาร์ทโฟน</span>ที่เปิดโลก → <span class="q-accent">H2R</span> ที่จุดประกาย → <span class="q-accent">รถยนต์สี่ล้อ</span>ที่ขยายมุมมอง → จนมาถึง<span class="q-accent"> EV & AI</span> ที่หลงใหลอยู่ในตอนนี้<br><br>
+    ทุกครั้งที่เห็นสิ่งใหม่ ผมพร้อมเรียนรู้มันเสมอ — และนั่นคือสิ่งที่ผมจะเป็นตลอดไป
+  </div>
+</section>
+
+<!-- ══ PROJECTS ══ -->
+
+<section id="projects">
+  <p class="sec-label reveal">PROJECTS.LOG</p>
+  <h2 class="sec-title reveal">สิ่งที่<em>ผมสร้าง</em></h2>
+
+  <div class="proj-wrap reveal">
+    <div class="proj-card">
+      <div class="proj-id">// PROJECT_01</div>
+      <div class="proj-icon-wrap">🎮</div>
+      <h3>เกม Roblox</h3>
+      <p>สร้างแมพแนวเมือง + ทางยาว ออกแบบทุกรายละเอียดด้วยตัวเอง ตั้งแต่ระบบถนนไปจนถึง environment เล่นได้ฟรี</p>
+      <div class="proj-tag">ROBLOX_STUDIO</div>
+      <div class="pc-corner"></div>
+    </div>
+    <div class="proj-card">
+      <div class="proj-id">// PROJECT_02</div>
+      <div class="proj-icon-wrap">🎵</div>
+      <h3>แต่งเพลง</h3>
+      <p>เพลงฟังชิล ๆ สำหรับผ่อนคลาย แต่งเองทั้งหมดตั้งแต่เมโลดี้ จังหวะ ไปถึงมิกซ์ ได้อารมณ์สงบและโฟกัส</p>
+      <div class="proj-tag amber">MUSIC_PROD</div>
+      <div class="pc-corner"></div>
+    </div>
+    <div class="proj-card">
+      <div class="proj-id">// PROJECT_03</div>
+      <div class="proj-icon-wrap">🚗</div>
+      <h3>Coming Soon…</h3>
+      <p>โปรเจกต์ถัดไปกำลังอยู่ระหว่างการพัฒนา อาจเกี่ยวกับ EV simulation หรือ physics engine คอยติดตาม</p>
+      <div class="proj-tag dim">IN_DEV...</div>
+      <div class="pc-corner"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ CONTACT ══ -->
+
+<section id="contact">
+  <p class="sec-label reveal">CONTACT.SYS</p>
+  <h2 class="sec-title reveal">ติดต่อ<em>ฉัน</em></h2>
+
+  <div class="contact-grid">
+    <div>
+      <p class="contact-desc reveal">อยากคุย อยากร่วมงาน หรืออยากแลกเปลี่ยนเรื่อง EV / ฟิสิกส์ / เทคโนโลยี — inbox เปิดอยู่เสมอ 👋</p>
+      <div class="reveal">
+        <a href="mailto:godoj555@gmail.com" class="contact-link">
+          <div class="cl-icon">✉️</div>
+          <div class="cl-body"><div class="cl-lbl">EMAIL</div><div class="cl-val">godoj555@gmail.com</div></div>
+          <span class="cl-arr">→</span>
+        </a>
+        <a href="https://www.facebook.com/godoj.oj.3" target="_blank" class="contact-link">
+          <div class="cl-icon">👤</div>
+          <div class="cl-body"><div class="cl-lbl">FACEBOOK</div><div class="cl-val">Joh Kgh</div></div>
+          <span class="cl-arr">→</span>
+        </a>
+        <a href="https://www.instagram.com/dr.sarnakabb" target="_blank" class="contact-link">
+          <div class="cl-icon">📸</div>
+          <div class="cl-body"><div class="cl-lbl">INSTAGRAM</div><div class="cl-val">@Dr.SARNAKABB</div></div>
+          <span class="cl-arr">→</span>
+        </a>
+      </div>
+    </div>
+
+```
+<div class="cta-panel reveal">
+  <h3>มาคุย<em>กัน</em>เถอะ</h3>
+  <p>ไม่ว่าจะเป็นเรื่องโปรเจกต์ใหม่ เรื่องรถ EV เรื่องฟิสิกส์ หรือแค่อยากทักทาย — inbox เปิดรับอยู่เสมอ</p>
+  <a href="mailto:godoj555@gmail.com" class="btn-primary"><span>[ ส่งอีเมลหาฉัน → ]</span></a>
+</div>
+```
+
+  </div>
+</section>
+
+<footer>
+  <div class="ft-left">© 2026 SUN.EXE — ALL RIGHTS RESERVED</div>
+  <div class="ft-status"><div class="ft-dot"></div>SYS_ACTIVE</div>
+  <div class="ft-right">MADE_BY: ซัน</div>
+</footer>
+
+<script>
+// CURSOR
+const cur=document.getElementById('cursor'),ring=document.getElementById('cursorRing');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px';});
+(function a(){rx+=(mx-rx)*.1;ry+=(my-ry)*.1;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(a);})();
+document.querySelectorAll('a,.chip,.proj-card').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{ring.style.width='44px';ring.style.height='44px';ring.style.opacity='.8';ring.style.borderRadius='0';});
+  el.addEventListener('mouseleave',()=>{ring.style.width='30px';ring.style.height='30px';ring.style.opacity='.5';ring.style.borderRadius='50%';});
+});
+
+// REVEAL
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach((e,i)=>{if(e.isIntersecting)setTimeout(()=>e.target.classList.add('up'),i*80);});
+},{threshold:.1});
+document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+
+// TECH BARS
+const bObs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting)e.target.querySelectorAll('.tp-bar').forEach(b=>b.classList.add('go'));});
+},{threshold:.3});
+document.querySelectorAll('.tech-panel').forEach(p=>bObs.observe(p));
+
+// TYPING EFFECT on hud-status
+const statusEl=document.querySelector('.hud-status');
+
+// CARD GLOW
+document.querySelectorAll('.proj-card').forEach(c=>{
+  c.addEventListener('mousemove',e=>{
+    const r=c.getBoundingClientRect();
+    c.style.setProperty('--mx',(e.clientX-r.left)+'px');
+    c.style.setProperty('--my',(e.clientY-r.top)+'px');
+  });
+});
+</script>
+
+</body>
+</html>
